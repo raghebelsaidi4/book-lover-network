@@ -1,14 +1,12 @@
 package com.ragheb.book.book;
 
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
+import lombok.*;
 
 @Setter
 @AllArgsConstructor
 @NoArgsConstructor
 @Builder
+@Getter
 public class BorrowedBookResponse {
 
     private Integer id;

@@ -1,0 +1,4 @@
+### GET request to get all books
+GET http://localhost:8080/api/v1/books
+Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJmdWxsTmFtZSI6ImFiZG8gTW9oYW1lZCIsInN1YiI6ImFiZG9AbWFpbC5jb20iLCJpYXQiOjE3OTc4OTk4NzQsImV4cCI6MTc5NzkwODUxNCwiYXV0aG9yaXRpZXMiOlsiVVNFUiJdfQ.N86EV5TEdKxLg240HwFU2dhADCNPGFhWSX8KV5FbCRs
+###

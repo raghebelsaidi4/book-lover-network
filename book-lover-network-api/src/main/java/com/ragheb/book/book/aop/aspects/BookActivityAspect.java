@@ -6,7 +6,7 @@ import org.aspectj.lang.annotation.AfterReturning;
 import org.aspectj.lang.annotation.Aspect;
 import org.springframework.stereotype.Component;
 
-import com.ragheb.book.aop.annotations.TrackActivity;
+import com.ragheb.book.book.aop.annotations.TrackActivity;
 
 @Aspect
 @Component

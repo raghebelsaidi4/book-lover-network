@@ -130,7 +130,6 @@ public class BookService {
                 .returnApproved(false)
                 .build();
         return bookTransactionHistoryRepository.save(bookTransactionHistory).getId();
-
     }
 
     public Integer returnBorrowedBook(Integer bookId, Authentication connectedUser) {
@@ -172,8 +171,14 @@ public class BookService {
     public void uploadBookCoverPicture(MultipartFile file, Authentication connectedUser, Integer bookId) {
         Book book = bookRepository.findById(bookId)
                 .orElseThrow(() -> new EntityNotFoundException("No book found with ID:: " + bookId));
+
         User user = ((User) connectedUser.getPrincipal());
-        var profilePicture = fileStorageService.saveFile(file, book,user.getId());
+
+        if (!Objects.equals(book.getOwner().getId(), user.getId())) {
+            throw new OperationNotPermittedException("You cannot upload a cover picture for a book you do not own");
+        }
+
+        var profilePicture = fileStorageService.saveFile(file, book, user.getId());
         book.setBookCover(profilePicture);
         bookRepository.save(book);
     }

@@ -2,6 +2,7 @@ package com.ragheb.book.handler;
 
 import com.ragheb.book.exception.OperationNotPermittedException;
 import jakarta.mail.MessagingException;
+import jakarta.validation.ConstraintViolationException;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.DisabledException;
@@ -70,7 +71,7 @@ public class GlobalExceptionHandler {
                 );
     }
 
-//    @ExceptionHandler(ActivationTokenException.class)
+    //    @ExceptionHandler(ActivationTokenException.class)
 //    public ResponseEntity<ExceptionResponse> handleException(ActivationTokenException exp) {
 //        return ResponseEntity
 //                .status(BAD_REQUEST)
@@ -101,6 +102,25 @@ public class GlobalExceptionHandler {
                     var errorMessage = error.getDefaultMessage();
                     errors.add(errorMessage);
                 });
+
+        return ResponseEntity
+                .status(BAD_REQUEST)
+                .body(
+                        ExceptionResponse.builder()
+                                .validationErrors(errors)
+                                .build()
+                );
+    }
+
+    @ExceptionHandler(ConstraintViolationException.class)
+    public ResponseEntity<ExceptionResponse> handleConstraintViolationException(
+            ConstraintViolationException exp
+    ) {
+        Set<String> errors = new HashSet<>();
+
+        exp.getConstraintViolations().forEach(violation ->
+                errors.add(violation.getMessage())
+        );
 
         return ResponseEntity
                 .status(BAD_REQUEST)

@@ -19,9 +19,11 @@ import lombok.experimental.SuperBuilder;
 public class BookTransactionHistory extends BaseEntity {
     private boolean returned;
     private boolean returnApproved;
+
     @ManyToOne
-    @Column(name = "user_id")
+    @JoinColumn(name = "user_id")
     private User user;
+
     @ManyToOne
     @JoinColumn(name = "book_id")
     private Book book;

@@ -1,23 +1,17 @@
 package com.ragheb.book.feedback;
 
-import com.ragheb.book.book.Book;
-import io.swagger.v3.oas.annotations.servers.Server;
+
+import org.springframework.stereotype.Service;
 
 import java.util.Objects;
 
-@Server
+@Service
 public class FeedbackMapper {
 
     public Feedback toFeedback(FeedbackRequest request) {
         return Feedback.builder()
                 .note(request.note())
                 .comment(request.comment())
-                .book(Book.builder()
-                        .id(request.bookId())
-                        .shareable(false)
-                        .archived(false)
-                        .build()
-                )
                 .build();
     }
 

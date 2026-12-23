@@ -1,0 +1,3 @@
+### Activate account
+GET http://localhost:8088/api/v1/auth/activate-account?token={{activation_token}}
+###

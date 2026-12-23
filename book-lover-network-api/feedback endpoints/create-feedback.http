@@ -1,0 +1,11 @@
+### POST request to create feedback
+POST localhost:8088/api/v1/feedbacks
+Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJmdWxsTmFtZSI6ImhhZGRlciBBbXIiLCJzdWIiOiJoYWRkZXJAbWFpbC5jb20iLCJpYXQiOjE3OTc5OTk3MDYsImV4cCI6MTc5ODAwODM0NiwiYXV0aG9yaXRpZXMiOlsiVVNFUiJdfQ.Bg9E3e5WwguLs1lhAF5a3ON9d7FJYTr5VhtFsQSOi10
+Content-Type: multipart/form-data
+
+{
+  "note": 4.5,
+  "comment": "Excellent book, very useful and informative.",
+  "bookId": 2
+}
+###

@@ -1,0 +1,4 @@
+### POSET request to borrow
+POST http://localhost:8080/api/v1/books/borrow/1
+Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJmdWxsTmFtZSI6Im1haSBNb2hhbWVkIiwic3ViIjoibWFpQG1haWwuY29tIiwiaWF0IjoxNzk3OTAyMzE2LCJleHAiOjE3OTc5MTA5NTYsImF1dGhvcml0aWVzIjpbIlVTRVIiXX0.KDH1Y6fz0UewAfgJyxpRM6yFZ_OuR87Vak66z3S642U
+###
