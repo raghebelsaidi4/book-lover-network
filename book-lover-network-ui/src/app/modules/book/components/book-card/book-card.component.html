@@ -1,11 +1,10 @@
 <div
-  class="card"
-  style="width: 20rem;"
+  class="card book-card"
   [class.border-success]="book.shareable"
   [class.border-warning]="book.archived"
 >
-  <img height="200" [src]="bookCover" class="card-img-top" alt="...">
-  <div class="card-body overflow-scroll">
+  <img [src]="bookCover" class="card-img-top book-cover" [alt]="book.title || 'Book cover'">
+  <div class="card-body">
     <h5 class="card-title fs-6 text-nowrap fw-bold mb-1"><i class="fa-solid fa-book"></i>&nbsp;{{book.title}}</h5>
     <h5 class="card-subtitle fs-6 text-secondary mb-1"><i class="fa-solid fa-user-check"></i>&nbsp;{{ book.authorName }}</h5>
     <h6 class="card-subtitle fs-6 text-secondary mb-1"><i class="fas fa-code"></i>&nbsp;{{ book.isbn }}</h6>
@@ -21,14 +20,56 @@
       </span>
     </div>
     <div class="d-flex gap-2" *ngIf="!manage">
-      <i (click)="onShowDetails()" class="fas fa-circle-info text-primary"></i>
-      <i (click)="onBorrow()" class="fas fa-list-check text-primary"></i>
-      <i (click)="onAddToWaitingList()" class="fas fa-heart text-danger"></i>
+      <button
+        type="button"
+        class="btn btn-link btn-sm p-1 text-primary"
+        [attr.aria-label]="'View details for ' + (book.title || 'this book')"
+        (click)="onShowDetails()"
+      >
+        <i class="fas fa-circle-info" aria-hidden="true"></i>
+      </button>
+      <button
+        type="button"
+        class="btn btn-link btn-sm p-1 text-primary"
+        [attr.aria-label]="'Borrow ' + (book.title || 'this book')"
+        (click)="onBorrow()"
+      >
+        <i class="fas fa-list-check" aria-hidden="true"></i>
+      </button>
+      <button
+        type="button"
+        class="btn btn-link btn-sm p-1 text-danger"
+        [attr.aria-label]="'Add ' + (book.title || 'this book') + ' to your waiting list'"
+        (click)="onAddToWaitingList()"
+      >
+        <i class="fas fa-heart" aria-hidden="true"></i>
+      </button>
     </div>
     <div class="d-flex gap-2" *ngIf="manage">
-      <i (click)="onEdit()" class="fas fa-edit text-success"></i>
-      <i (click)="onShare()" class="fas fa-share-nodes text-primary"></i>
-      <i (click)="onArchive()" class="fas fa-archive text-danger"></i>
+      <button
+        type="button"
+        class="btn btn-link btn-sm p-1 text-success"
+        [attr.aria-label]="'Edit ' + (book.title || 'this book')"
+        (click)="onEdit()"
+      >
+        <i class="fas fa-edit" aria-hidden="true"></i>
+      </button>
+      <button
+        type="button"
+        class="btn btn-link btn-sm p-1 text-primary"
+        [attr.aria-label]="'Share ' + (book.title || 'this book')"
+        (click)="onShare()"
+      >
+        <i class="fas fa-share-nodes" aria-hidden="true"></i>
+      </button>
+      <button
+        type="button"
+        class="btn btn-link btn-sm p-1 text-danger"
+        [attr.aria-label]="'Archive ' + (book.title || 'this book')"
+        (click)="onArchive()"
+      >
+        <i class="fas fa-archive" aria-hidden="true"></i>
+      </button>
     </div>
   </div>
 </div>

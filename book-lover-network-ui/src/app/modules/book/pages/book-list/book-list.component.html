@@ -1,4 +1,9 @@
-<h3>Books list</h3>
+<div class="book-list-heading">
+  <div>
+    <h1>Discover books</h1>
+    <p>Find your next favorite read in the community library.</p>
+  </div>
+</div>
 <div
   *ngIf="message"
   class="alert "
@@ -8,17 +13,25 @@
 >
   <p>{{message}}</p>
 </div>
-<hr>
-<div class="d-flex justify-content-start gap-2 flex-wrap">
-  <app-book-card
-    *ngFor="let book of bookResponse.content"
-    [book]="book"
-    (borrow)="borrowBook($event)"
-    (details)="displayBookDetails($event)"
-  ></app-book-card>
-</div>
+<ng-container *ngIf="bookResponse.content && bookResponse.content.length > 0; else emptyBooks">
+  <div class="book-grid">
+    <app-book-card
+      *ngFor="let book of bookResponse.content"
+      [book]="book"
+      (borrow)="borrowBook($event)"
+      (details)="displayBookDetails($event)"
+    ></app-book-card>
+  </div>
+</ng-container>
+<ng-template #emptyBooks>
+  <div class="card empty-library text-center p-5">
+    <i class="fa-solid fa-book-open fa-2x mb-3" aria-hidden="true"></i>
+    <h2 class="h4">No books to show yet</h2>
+    <p class="mb-0">Check back soon to discover books shared by the community.</p>
+  </div>
+</ng-template>
 <div class="d-flex justify-content-center mt-3">
-  <nav aria-label="Page navigation example">
+  <nav aria-label="Book catalog pages">
     <ul class="pagination">
       <li class="page-item">
         <a

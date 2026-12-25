@@ -1,8 +1,10 @@
 <div class="d-flex flex-column gap-1">
-  <app-menu></app-menu>
-
-  <div class="pe-2 ps-2">
-    <router-outlet></router-outlet>
+  <div class="d-flex flex-column gap-1 book-app-layout">
+    <app-menu></app-menu>
+    <div class="pe-2 ps-2">
+      <div class="page-container">
+        <router-outlet></router-outlet>
+      </div>
+    </div>
   </div>
 </div>
-
