@@ -2,6 +2,7 @@ package com.ragheb.book.common;
 
 import lombok.*;
 
+import java.io.Serializable;
 import java.util.List;
 
 @Getter
@@ -9,7 +10,7 @@ import java.util.List;
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-public class PageResponse<T> {
+public class PageResponse<T> implements Serializable {
     private List<T> content;
     private int number;
     private int size;

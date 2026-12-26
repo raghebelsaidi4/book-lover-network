@@ -9,6 +9,8 @@ import com.ragheb.book.history.BookTransactionHistoryRepository;
 import com.ragheb.book.user.User;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -32,6 +34,11 @@ public class BookService {
     private final FileStorageService fileStorageService;
 
     @TrackExecutionTime
+    @CacheEvict(
+            cacheNames = "books",
+            allEntries = true,
+            beforeInvocation = false
+    )
     public Integer save(BookRequest request, Authentication connectedUser) {
         User user = ((User) connectedUser.getPrincipal());
         Book book = bookMapper.toBook(request);
@@ -46,13 +53,21 @@ public class BookService {
     }
 
     @TrackExecutionTime
+    @Cacheable(
+            cacheNames = "books",
+            key = "#page + ':' + #size + ':' + #connectedUser.name"
+    )
     public PageResponse<BookResponse> findAllBooks(int page, int size, Authentication connectedUser) {
         User user = ((User) connectedUser.getPrincipal());
+
         Pageable pageable = PageRequest.of(page, size, Sort.by("createdDate").descending());
+
         Page<Book> books = bookRepository.findAllDisplayableBooks(pageable, user.getId());
+
         List<BookResponse> booksResponse = books.stream()
                 .map(bookMapper::toBookResponse)
                 .toList();
+
         return new PageResponse<>(
                 booksResponse,
                 books.getNumber(),
@@ -84,6 +99,10 @@ public class BookService {
     }
 
     @TrackExecutionTime
+    @CacheEvict(
+            cacheNames = "books",
+            allEntries = true
+    )
     public Integer updateShareableStatus(Integer bookId, Authentication connectedUser) {
         Book book = bookRepository.findById(bookId)
                 .orElseThrow(() -> new EntityNotFoundException("No book found with ID:: " + bookId));
@@ -97,6 +116,10 @@ public class BookService {
     }
 
     @TrackExecutionTime
+    @CacheEvict(
+            cacheNames = "books",
+            allEntries = true
+    )
     public Integer updateArchivedStatus(Integer bookId, Authentication connectedUser) {
         Book book = bookRepository.findById(bookId)
                 .orElseThrow(() -> new EntityNotFoundException("No book found with ID:: " + bookId));
@@ -110,16 +133,24 @@ public class BookService {
     }
 
     @TrackExecutionTime
+//    @CacheEvict(
+//            cacheNames = "books",
+//            allEntries = true
+//    )
     public Integer borrowBook(Integer bookId, Authentication connectedUser) {
         Book book = bookRepository.findById(bookId)
                 .orElseThrow(() -> new EntityNotFoundException("No book found with ID:: " + bookId));
+
         if (book.isArchived() || !book.isShareable()) {
             throw new OperationNotPermittedException("The requested book cannot be borrowed since it is archived or not shareable");
         }
+
         User user = ((User) connectedUser.getPrincipal());
+
         if (Objects.equals(book.getOwner().getId(), user.getId())) {
             throw new OperationNotPermittedException("You cannot borrow your own book");
         }
+
         final boolean isAlreadyBorrowedByUser = bookTransactionHistoryRepository.isAlreadyBorrowedByUser(bookId, user.getId());
         if (isAlreadyBorrowedByUser) {
             throw new OperationNotPermittedException("You already borrowed this book and it is still not returned or the return is not approved by the owner");
@@ -140,6 +171,10 @@ public class BookService {
     }
 
     @TrackExecutionTime
+//    @CacheEvict(
+//            cacheNames = "books",
+//            allEntries = true
+//    )
     public Integer returnBorrowedBook(Integer bookId, Authentication connectedUser) {
         Book book = bookRepository.findById(bookId)
                 .orElseThrow(() -> new EntityNotFoundException("No book found with ID:: " + bookId));
@@ -159,6 +194,10 @@ public class BookService {
     }
 
     @TrackExecutionTime
+//    @CacheEvict(
+//            cacheNames = "books",
+//            allEntries = true
+//    )
     public Integer approveReturnBorrowedBook(Integer bookId, Authentication connectedUser) {
         Book book = bookRepository.findById(bookId)
                 .orElseThrow(() -> new EntityNotFoundException("No book found with ID:: " + bookId));
@@ -178,6 +217,10 @@ public class BookService {
     }
 
     @TrackExecutionTime
+    @CacheEvict(
+            cacheNames = "books",
+            allEntries = true
+    )
     public void uploadBookCoverPicture(MultipartFile file, Authentication connectedUser, Integer bookId) {
         Book book = bookRepository.findById(bookId)
                 .orElseThrow(() -> new EntityNotFoundException("No book found with ID:: " + bookId));

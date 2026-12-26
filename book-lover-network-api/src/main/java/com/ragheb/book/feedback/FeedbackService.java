@@ -8,6 +8,7 @@ import com.ragheb.book.exception.OperationNotPermittedException;
 import com.ragheb.book.user.User;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
+import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -26,6 +27,10 @@ public class FeedbackService {
     private final FeedbackMapper feedbackMapper;
 
     @TrackExecutionTime
+    @CacheEvict(
+            cacheNames = "books",
+            allEntries = true
+    )
     public Integer save(FeedbackRequest request, Authentication connectedUser) {
         Book book = bookRepository.findById(request.bookId())
                 .orElseThrow(() -> new EntityNotFoundException("No book found with ID:: " + request.bookId()));

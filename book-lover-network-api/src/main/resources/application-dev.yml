@@ -31,6 +31,10 @@
       connect-timeout: 2s
       timeout: 2s
 
+logging:
+  level:
+    org.springframework.cache: TRACE
+
   mail:
     host: localhost
     port: 1025
