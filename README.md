@@ -1,257 +1,344 @@
-# شبكة محبّي الكتب (Book Lover Network)
+# Book Lover Network
 
-واجهة خلفية REST مبنية باستخدام Spring Boot لمشاركة الكتب بين القرّاء. تتيح للمستخدم إنشاء حساب وتسجيل الدخول، إضافة الكتب وإدارتها، إتاحتها للاستعارة، متابعة طلبات الاستعارة والإرجاع، وكتابة تقييمات وتعليقات على الكتب.
+A RESTful backend application built with Spring Boot that enables readers to share books with one another. Users can register and authenticate, add and manage books, make books available for borrowing, manage borrowing and return requests, and submit ratings and reviews.
 
-> هذا المستودع يحتوي على **الخلفية (Backend API)** والبنية المحلية اللازمة لتشغيلها، ولا يتضمن تطبيق واجهة أمامية.
+## Table of Contents
 
-## المحتويات
+- [Features](#features)
+- [Technology Stack](#technology-stack)
+- [Prerequisites](#prerequisites)
+- [Getting Started](#getting-started)
+- [Configuration and Services](#configuration-and-services)
+- [API Reference](#api-reference)
+- [Usage Examples](#usage-examples)
+- [Testing](#testing)
+- [Project Structure](#project-structure)
+- [Security](#security)
 
-- [الخصائص](#الخصائص)
-- [التقنيات](#التقنيات)
-- [المتطلبات](#المتطلبات)
-- [تشغيل المشروع محلياً](#تشغيل-المشروع-محلياً)
-- [الإعدادات والخدمات](#الإعدادات-والخدمات)
-- [واجهة API](#واجهة-api)
-- [أمثلة الاستخدام](#أمثلة-الاستخدام)
-- [الاختبارات](#الاختبارات)
-- [بنية المشروع](#بنية-المشروع)
-- [الأمان](#الأمان)
+## Features
 
-## الخصائص
+- User registration, email-based account activation, and JWT authentication.
+- Add, retrieve, and manage books, including their archived and shareable status.
+- Browse available books with pagination.
+- Borrow books and submit return requests, which can be approved by the book owner.
+- Retrieve books owned, borrowed, and returned by the authenticated user.
+- Upload and manage book cover images.
+- Submit ratings and comments, and retrieve reviews for specific books.
+- PostgreSQL for persistent data storage and Liquibase for database schema versioning and migrations.
+- Redis-based caching to improve application performance.
+- Spring Security and JWT for securing API endpoints.
+- OpenAPI/Swagger documentation.
+- Spring Boot Actuator endpoints for application health and metrics monitoring.
+- Docker Compose infrastructure for local development, including email and monitoring services.
 
-- إنشاء حساب مستخدم، تفعيل الحساب عبر البريد الإلكتروني، وتسجيل الدخول باستخدام JWT.
-- إضافة الكتب وقراءة تفاصيلها وإدارة حالتها (مؤرشف/قابل للمشاركة).
-- استعراض الكتب المتاحة للمشاركة مع ترقيم النتائج إلى صفحات.
-- استعارة كتاب وإرسال طلب إرجاعه، ثم اعتماد الإرجاع من مالك الكتاب.
-- عرض الكتب التي أضافها المستخدم والكتب المستعارة والمرتجعة.
-- رفع صورة غلاف للكتاب.
-- إضافة تقييم وتعليق، وعرض تقييمات كتاب معيّن.
-- PostgreSQL لتخزين البيانات، وLiquibase لإدارة تغييرات مخطط قاعدة البيانات.
-- Redis للتخزين المؤقت، وSpring Security مع JWT لحماية نقاط النهاية.
-- واجهة توثيق OpenAPI/Swagger، ونقاط مراقبة Actuator، وخدمات محلية للبريد والمراقبة مع Docker Compose.
+## Technology Stack
 
-## التقنيات
-
-- Java 17
-- Spring Boot وSpring Web MVC
-- Spring Security وJSON Web Token (JWT)
-- Spring Data JPA وHibernate
-- PostgreSQL وLiquibase
+- **Java 17**
+- **Spring Boot**
+- Spring Web MVC
+- Spring Security and JSON Web Token (JWT)
+- Spring Data JPA and Hibernate
+- PostgreSQL
+- Liquibase
 - Redis
-- Spring Mail وThymeleaf
+- Spring Mail and Thymeleaf
 - Springdoc OpenAPI / Swagger UI
-- Docker Compose، Prometheus، Grafana، وRedis Exporter
-- Maven Wrapper للاعتماد على Maven المرفق بالمشروع
+- Docker Compose
+- Prometheus and Grafana
+- Redis Exporter
+- Maven Wrapper
 
-## المتطلبات
+## Prerequisites
 
-- JDK 17 أو أحدث.
-- Docker مع Docker Compose لتشغيل PostgreSQL وRedis وبقية الخدمات المحلية.
-- Git لاستنساخ المستودع.
+Make sure the following tools are installed:
 
-## تشغيل المشروع محلياً
+- JDK 17 or later.
+- Docker with Docker Compose.
+- Git.
 
-1. استنسخ المستودع وانتقل إلى مجلد التطبيق:
+## Getting Started
 
-   ```bash
-   git clone https://github.com/raghebelsaidi4/book-lover-network.git
-   cd book-lover-network/book-lover-network-api
-   ```
+### 1. Clone the Repository
 
-2. شغّل الخدمات المساندة المحددة في ملف Compose:
+```bash
+git clone https://github.com/raghebelsaidi4/book-lover-network.git
+cd book-lover-network/book-lover-network-api
+```
 
-   ```bash
-   docker compose up -d
-   ```
+### 2. Start the Supporting Services
 
-   هذا الأمر يشغّل قواعد البيانات وخدمات البريد والمراقبة؛ **لا يشغّل تطبيق Spring Boot نفسه**.
+Start the local infrastructure using Docker Compose:
 
-3. شغّل اختبارات Maven (اختياري):
+```bash
+docker compose up -d
+```
 
-   ```bash
-   ./mvnw test
-   ```
+This command starts the supporting services, including the databases, email testing service, and monitoring tools. **It does not start the Spring Boot application itself.**
 
-4. شغّل واجهة API:
+### 3. Run the Tests (Optional)
 
-   ```bash
-   ./mvnw spring-boot:run
-   ```
+```bash
+./mvnw test
+```
 
-   سيبدأ التطبيق افتراضياً على `http://localhost:8088`، وقاعدة المسارات هي `/api/v1`.
+### 4. Start the Application
 
-لإيقاف الخدمات المحلية:
+```bash
+./mvnw spring-boot:run
+```
+
+By default, the application starts at:
+
+```text
+http://localhost:8081
+```
+
+The API base path is:
+
+```text
+/api/v1
+```
+
+### Stopping the Local Services
+
+To stop the containers while preserving their persistent volumes:
 
 ```bash
 docker compose down
 ```
 
-ولإيقافها مع حذف بيانات الحاويات المخزنة في volumes (مثل قاعدة البيانات وRedis):
+> **Warning:** The following command removes the persistent volumes and deletes locally stored data, including database and Redis data. Use it only when you intentionally want to reset your development environment.
 
 ```bash
 docker compose down -v
 ```
 
-> الأمر الأخير يحذف البيانات المحلية المحفوظة؛ استخدمه فقط عندما تريد إعادة تهيئة بيئة التطوير.
+## Configuration and Services
 
-## الإعدادات والخدمات
+Spring Boot configuration files are located in:
 
-إعدادات Spring موجودة في `book-lover-network-api/src/main/resources/application.yaml` و`application-dev.yml`، وخدمات التطوير في `book-lover-network-api/docker-compose.yml`.
+- `book-lover-network-api/src/main/resources/application.yaml`
+- `book-lover-network-api/src/main/resources/application-dev.yml`
 
-| الخدمة | العنوان المحلي | الاستخدام |
-| --- | --- | --- |
-| REST API | `http://localhost:8088/api/v1` | مسارات التطبيق |
-| PostgreSQL | `localhost:5433` | قاعدة بيانات `book_lover_network` |
-| Redis | `localhost:6380` | التخزين المؤقت |
-| MailDev UI | `http://localhost:1080` | مشاهدة رسائل التفعيل محلياً |
-| SMTP الخاص بـ MailDev | `localhost:1025` | استقبال رسائل التطبيق محلياً |
-| Prometheus | `http://localhost:9090` | واجهة Prometheus المحلية |
-| Grafana | `http://localhost:3000` | لوحات المراقبة المحلية |
-| Redis Exporter | `localhost:9121` | مقاييس Redis |
+Local infrastructure is configured in:
 
-يرسل التسجيل رسالة تفعيل إلى خدمة البريد المحلية؛ افتح MailDev UI لمعاينة الرسالة. مسار التفعيل في الخلفية هو `GET /api/v1/auth/activate-account?token=...`. عنوان واجهة التفعيل الأمامية مهيأ محلياً على المنفذ `4200`، لكن الواجهة الأمامية نفسها ليست ضمن هذا المستودع.
+- `book-lover-network/docker-compose.yml`
 
-يدير Liquibase مخطط قاعدة البيانات عند بدء التطبيق. الحد الأقصى المهيأ لملف الطلب وملف الرفع هو 5 ميغابايت.
+### Local Services
 
-## واجهة API
+| Service | Local Address | Description |
+|---|---|---|
+| REST API | `http://localhost:8088/api/v1` | Application API |
+| PostgreSQL | `localhost:5433` | `book_lover_network` database |
+| Redis | `localhost:6380` | Application caching |
+| MailDev UI | `http://localhost:1080` | View locally captured emails |
+| MailDev SMTP | `localhost:1025` | Local SMTP server |
+| Prometheus | `http://localhost:9090` | Metrics collection and querying |
+| Grafana | `http://localhost:3000` | Monitoring dashboards |
+| Redis Exporter | `localhost:9121` | Redis metrics exporter |
 
-تتطلب مسارات التطبيق رمز JWT في ترويسة `Authorization`، باستثناء مسارات المصادقة والتوثيق المسموح بها دون تسجيل دخول. احصل على الرمز عبر `/auth/authenticate` ثم أرسله بهذا الشكل:
+During registration, the application sends an account activation email through the local MailDev service. Open the MailDev UI to view the captured email.
+
+The account activation endpoint is:
+
+```http
+GET /api/v1/auth/activate-account?token=...
+```
+
+
+Liquibase manages database schema changes during application startup.
+
+The maximum configured request and file upload size is **5 MB**.
+
+## API Reference
+
+Protected endpoints require a JWT in the `Authorization` request header. Authentication, documentation, and other explicitly permitted endpoints are accessible without authentication.
+
+Obtain a JWT through the `/auth/authenticate` endpoint and include it in subsequent protected requests:
 
 ```http
 Authorization: Bearer <JWT_TOKEN>
 ```
 
-جميع المسارات أدناه مسبوقة بـ `http://localhost:8088/api/v1`.
+All endpoints listed below are prefixed with:
 
-### الحساب والمصادقة
+```text
+http://localhost:8088/api/v1
+```
 
-| الطريقة | المسار | الوصف |
-| --- | --- | --- |
-| `POST` | `/auth/register` | إنشاء حساب وإرسال رسالة التفعيل |
-| `POST` | `/auth/authenticate` | تسجيل الدخول واستلام JWT |
-| `GET` | `/auth/activate-account?token={token}` | تفعيل الحساب باستخدام الرمز المرسل بالبريد |
+### Authentication and Account Management
 
-### الكتب والاستعارة
+| Method | Endpoint | Description |
+|---|---|---|
+| `POST` | `/auth/register` | Register a new user and send an account activation email. |
+| `POST` | `/auth/authenticate` | Authenticate a user and receive a JWT. |
+| `GET` | `/auth/activate-account?token={token}` | Activate a user account using the email activation token. |
 
-| الطريقة | المسار | الوصف |
-| --- | --- | --- |
-| `POST` | `/books` | إضافة كتاب للمستخدم الحالي |
-| `GET` | `/books` | عرض الكتب القابلة للمشاركة (مع pagination) |
-| `GET` | `/books/{book-id}` | عرض كتاب حسب المعرّف |
-| `GET` | `/books/owner` | عرض كتب المستخدم الحالي |
-| `GET` | `/books/borrowed` | عرض الكتب التي استعارها المستخدم |
-| `GET` | `/books/returned` | عرض الكتب المرتجعة |
-| `PATCH` | `/books/shareable/{book-id}` | تبديل حالة قابلية مشاركة الكتاب |
-| `PATCH` | `/books/archived/{book-id}` | تبديل حالة أرشفة الكتاب |
-| `POST` | `/books/borrow/{book-id}` | استعارة كتاب متاح |
-| `PATCH` | `/books/borrow/return/{book-id}` | تسجيل طلب إرجاع الكتاب |
-| `PATCH` | `/books/borrow/return/approve/{book-id}` | اعتماد مالك الكتاب لعملية الإرجاع |
-| `POST` | `/books/cover/{book-id}` | رفع غلاف بصيغة `multipart/form-data`، بحقل `file` |
+### Books and Borrowing
 
-تقبل مسارات الكتب `/books` و`/books/owner` و`/books/borrowed` و`/books/returned` معاملي الصفحة `page` (افتراضياً `0`) وحجم الصفحة `size` (افتراضياً `10`).
+| Method | Endpoint | Description |
+|---|---|---|
+| `POST` | `/books` | Add a book for the authenticated user. |
+| `GET` | `/books` | Retrieve shareable books with pagination. |
+| `GET` | `/books/{book-id}` | Retrieve a book by its ID. |
+| `GET` | `/books/owner` | Retrieve books owned by the authenticated user. |
+| `GET` | `/books/borrowed` | Retrieve books borrowed by the authenticated user. |
+| `GET` | `/books/returned` | Retrieve returned books. |
+| `PATCH` | `/books/shareable/{book-id}` | Toggle a book's shareable status. |
+| `PATCH` | `/books/archived/{book-id}` | Toggle a book's archived status. |
+| `POST` | `/books/borrow/{book-id}` | Borrow an available book. |
+| `PATCH` | `/books/borrow/return/{book-id}` | Submit a book return request. |
+| `PATCH` | `/books/borrow/return/approve/{book-id}` | Approve a return request as the book owner. |
+| `POST` | `/books/cover/{book-id}` | Upload a book cover using `multipart/form-data` with a `file` field. |
 
-### التقييمات والتعليقات
+The following endpoints support pagination through the `page` and `size` query parameters:
 
-| الطريقة | المسار | الوصف |
-| --- | --- | --- |
-| `POST` | `/feedbacks` | إضافة تقييم وتعليق لكتاب |
-| `GET` | `/feedbacks/book/{book-id}` | عرض تقييمات كتاب (مع pagination) |
+- `/books`
+- `/books/owner`
+- `/books/borrowed`
+- `/books/returned`
 
-يجب أن يكون التقييم بين 1 و5. يقبل مسار عرض التقييمات `page` (افتراضياً `0`) و`size` (افتراضياً `10`، وبحد أقصى 50).
+Default pagination values:
 
-### التوثيق والصحة
+- `page`: `0`
+- `size`: `10`
 
-- Swagger UI: `http://localhost:8088/api/v1/swagger-ui/index.html`
-- OpenAPI JSON: `http://localhost:8088/api/v1/v3/api-docs`
-- Actuator health: `http://localhost:8088/api/v1/actuator/health`
+### Ratings and Reviews
 
-### نموذج بيانات الكتاب
+| Method | Endpoint | Description |
+|---|---|---|
+| `POST` | `/feedbacks` | Submit a rating and comment for a book. |
+| `GET` | `/feedbacks/book/{book-id}` | Retrieve paginated reviews for a specific book. |
+
+Rating values must be between **1 and 5**.
+
+The reviews endpoint supports:
+
+- `page`: `0` by default.
+- `size`: `10` by default, with a maximum value of `50`.
+
+### API Documentation and Health Checks
+
+| Resource | URL                                                  |
+|---|------------------------------------------------------|
+| Swagger UI | `http://localhost:8081/api/v1/swagger-ui/index.html` |
+| OpenAPI JSON | `http://localhost:8081/api/v1/v3/api-docs`           |
+| Actuator Health | `http://localhost:8081/api/v1/actuator/health`       |
+
+### Book Request Example
 
 ```json
 {
-  "title": "عنوان الكتاب",
-  "authorName": "اسم المؤلف",
+  "title": "Clean Code",
+  "authorName": "Robert C. Martin",
   "isbn": "9780000000000",
-  "synopsis": "نبذة عن الكتاب",
+  "synopsis": "A practical guide to writing clean and maintainable code.",
   "shareable": true
 }
 ```
 
-### نموذج بيانات التقييم
+### Feedback Request Example
 
 ```json
 {
   "note": 5,
-  "comment": "كتاب ممتع ومفيد.",
+  "comment": "An enjoyable and informative book.",
   "bookId": 1
 }
 ```
 
-## أمثلة الاستخدام
+## Usage Examples
 
-تسجيل مستخدم جديد:
+### 1. Register a New User
 
 ```bash
-curl -X POST http://localhost:8088/api/v1/auth/register \
+curl -X POST http://localhost:8081/api/v1/auth/register \
   -H 'Content-Type: application/json' \
   -d '{"firstname":"Reader","lastname":"Example","email":"reader@example.com","password":"ChangeThisPassword123!","dateOfBirth":"2000-05-15"}'
 ```
 
-تسجيل الدخول واستلام الرمز:
+### 2. Authenticate and Obtain a JWT
 
 ```bash
-curl -X POST http://localhost:8088/api/v1/auth/authenticate \
+curl -X POST http://localhost:8081/api/v1/auth/authenticate \
   -H 'Content-Type: application/json' \
   -d '{"email":"reader@example.com","password":"ChangeThisPassword123!"}'
 ```
 
-بعد التفعيل، أرسل قيمة `token` الناتجة من تسجيل الدخول مع طلب محمي. مثال إضافة كتاب:
+After activating the account, use the returned `token` value to access protected endpoints.
+
+### 3. Add a Book
 
 ```bash
-curl -X POST http://localhost:8088/api/v1/books \
+curl -X POST http://localhost:8081/api/v1/books \
   -H 'Authorization: Bearer <JWT_TOKEN>' \
   -H 'Content-Type: application/json' \
-  -d '{"title":"عنوان الكتاب","authorName":"اسم المؤلف","isbn":"9780000000000","synopsis":"نبذة عن الكتاب","shareable":true}'
+  -d '{"title":"Clean Code","authorName":"Robert C. Martin","isbn":"9780000000000","synopsis":"A guide to writing clean code.","shareable":true}'
 ```
 
-## الاختبارات
+## Testing
 
-لتشغيل اختبارات الوحدة والتكامل الموجودة في المشروع:
+Run the unit and integration tests included in the project:
 
 ```bash
 cd book-lover-network-api
 ./mvnw test
 ```
 
-لبناء الحزمة:
+To build the application package:
 
 ```bash
 ./mvnw clean package
 ```
 
-## بنية المشروع
+## Project Structure
 
 ```text
-.
-├── .github/workflows/                 # إعدادات GitHub Actions
-├── book-lover-network-api/
-│   ├── src/main/java/com/ragheb/book/ # وحدات التطبيق (مصادقة، كتب، تقييمات، أمن...)
-│   ├── src/main/resources/
-│   │   ├── db/changelog/               # تغييرات مخطط Liquibase
-│   │   ├── templates/                  # قوالب البريد
-│   │   ├── application.yaml            # الإعداد العام
-│   │   └── application-dev.yml         # إعداد التطوير المحلي
-│   ├── src/test/                      # الاختبارات
-│   ├── book endpoints/                # أمثلة طلبات HTTP للكتب
-│   ├── feedback endpoints/            # أمثلة طلبات HTTP للتقييمات
-│   ├── register & authenticate endpoints/ # أمثلة طلبات المصادقة
-│   ├── monitoring/                    # إعداد Prometheus
-│   ├── docker-compose.yml              # الخدمات المحلية
-│   └── pom.xml                         # اعتماديات Maven وإعداد البناء
-├── Dockerfile
-└── README.md
+## Project Structure
+
+```text
+book-lover-network/
+│
+├── .github/                              # GitHub configuration and workflows
+│
+├── book endpoints/                       # Book-related API documentation
+│
+├── book-lover-network-api/                # Spring Boot backend application
+│
+├── feedback endpoints/                   # Feedback-related API documentation
+│
+├── monitoring/                            # Monitoring and observability configuration
+│
+├── register & authenticate endpoints/    # Authentication API documentation
+│
+├── uploads/                               # Uploaded files storage
+│
+├── .gitignore                             # Git ignored files and directories
+├── docker-compose.yml                     # Multi-container application setup
+├── Dockerfile                             # Backend Docker image configuration
+├── qodana.yaml                            # Qodana code quality configuration
+└── README.md                              # Project documentation
 ```
 
-## الأمان
+**Main Components:**
 
-إعدادات المشروع وملف Docker Compose موجهة للتطوير المحلي. لا تستخدم بيانات الاعتماد أو مفاتيح JWT المحلية في بيئة حقيقية. قبل النشر، استبدل الأسرار وأعد ضبط البريد وقاعدة البيانات والمفاتيح من خلال إعدادات آمنة خارج المستودع، وفعّل HTTPS، ولا ترفع ملفات `.env` أو الرموز أو كلمات المرور إلى Git.
+- **Backend Application:** Contains the Spring Boot REST API and business logic.
+- **API Documentation:** Organized endpoint documentation for books, feedback, registration, and authentication.
+- **Monitoring:** Configuration files for application monitoring and metrics collection.
+- **Uploads:** Stores files uploaded through the application.
+- **Docker:** Provides containerization and service orchestration.
+
+
+
+## Security
+
+The current application configuration and Docker Compose setup are intended for local development.
+
+Before deploying to a production environment:
+
+- Replace all local credentials and JWT secrets with secure, externally managed values.
+- Configure production database and email credentials through secure environment-specific configuration.
+- Enable HTTPS.
+- Restrict access to sensitive Actuator endpoints.
+- Use strong, unique secrets and rotate them when necessary.
+- Never commit `.env` files, access tokens, passwords, or private keys to Git.
