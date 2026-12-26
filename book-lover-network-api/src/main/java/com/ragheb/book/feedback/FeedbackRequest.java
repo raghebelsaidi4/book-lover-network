@@ -6,7 +6,7 @@ import jakarta.validation.constraints.*;
 public record FeedbackRequest(
 
         @NotNull(message = "200")
-        @DecimalMin(value = "0.0", message = "201")
+        @DecimalMin(value = "1.0", message = "201")
         @DecimalMax(value = "5.0", message = "202")
         Double note,
 

@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="
+        http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.31.xsd">
+
+    <changeSet id="007-user-role-uniqueness" author="book-lover">
+
+        <preConditions onFail="HALT" onError="HALT">
+            <sqlCheck expectedResult="0">
+                SELECT COUNT(*)
+                FROM (
+                SELECT users_id, roles_id
+                FROM public._user_roles
+                GROUP BY users_id, roles_id
+                HAVING COUNT(*) > 1
+                ) duplicates
+            </sqlCheck>
+        </preConditions>
+
+        <addUniqueConstraint
+                tableName="_user_roles"
+                schemaName="public"
+                columnNames="users_id,roles_id"
+                constraintName="uk_user_roles_user_role"/>
+
+        <rollback>
+            <dropUniqueConstraint
+                    tableName="_user_roles"
+                    schemaName="public"
+                    constraintName="uk_user_roles_user_role"/>
+        </rollback>
+
+    </changeSet>
+
+</databaseChangeLog>

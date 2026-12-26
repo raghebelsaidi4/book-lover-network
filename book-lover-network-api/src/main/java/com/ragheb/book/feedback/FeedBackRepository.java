@@ -14,4 +14,6 @@ public interface FeedBackRepository extends JpaRepository<Feedback, Integer> {
                         WHERE feedback.book.id = :bookId
             """)
     Page<Feedback> findAllByBookId(@Param("bookId") Integer bookId, Pageable pageable);
+
+    boolean existsByBook_IdAndUser_Id(Integer bookId, Integer userId);
 }

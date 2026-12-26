@@ -38,8 +38,16 @@ public class FeedbackService {
         if (Objects.equals(book.getOwner().getId(), user.getId())) {
             throw new OperationNotPermittedException("You cannot give feedback to your own book");
         }
+
+        if (feedBackRepository.existsByBook_IdAndUser_Id(book.getId(), user.getId())) {
+            throw new OperationNotPermittedException(
+                    "You have already submitted feedback for this book"
+            );
+        }
+
         Feedback feedback = feedbackMapper.toFeedback(request);
         feedback.setBook(book);
+        feedback.setUser(user);
         return feedBackRepository.save(feedback).getId();
     }
 

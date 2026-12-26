@@ -3,20 +3,33 @@
     multipart:
       max-file-size: 5MB
       max-request-size: 5MB
+
   datasource:
     url: jdbc:postgresql://localhost:5433/book_lover_network
     username: root
     password: root
     driver-class-name: org.postgresql.Driver
+
   jpa:
     hibernate:
-      ddl-auto: update
+      ddl-auto: validate
     show-sql: false
     properties:
       hibernate:
         format_sql: true
     database: postgresql
     database-platform: org.hibernate.dialect.PostgreSQLDialect
+
+  liquibase:
+    change-log: classpath:db/changelog/db.changelog-master.xml
+    enabled: true
+
+  data:
+    redis:
+      host: localhost
+      port: 6380
+      connect-timeout: 2s
+      timeout: 2s
 
   mail:
     host: localhost
@@ -39,9 +52,11 @@ application:
     jwt:
       secret-key: 3ti0BCuelJtOVqlICoZfrcBmu4R/HyJ1fpA74GwwTJY
       expiration: 8640000
+
   mailing:
     frontend:
       activation-url: http://localhost:4200/activate-account
+
   file:
     uploads:
       photos-output-path: ./uploads

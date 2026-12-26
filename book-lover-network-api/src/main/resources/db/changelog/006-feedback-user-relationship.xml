@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="
+        http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.31.xsd">
+
+    <changeSet id="006-feedback-user-relationship" author="book-lover">
+
+        <!-- Verify that every feedback creator references an existing user -->
+        <preConditions onFail="HALT" onError="HALT">
+
+            <sqlCheck expectedResult="0">
+                SELECT COUNT(*)
+                FROM public.feedback f
+                LEFT JOIN public._user u ON u.id = f.created_by
+                WHERE u.id IS NULL
+            </sqlCheck>
+
+            <!-- Prevent migration if duplicate feedback exists -->
+            <sqlCheck expectedResult="0">
+                SELECT COUNT(*)
+                FROM (
+                SELECT book_id, created_by
+                FROM public.feedback
+                GROUP BY book_id, created_by
+                HAVING COUNT(*) > 1
+                ) duplicates
+            </sqlCheck>
+
+        </preConditions>
+
+        <!-- 1. Add user_id -->
+        <addColumn tableName="feedback" schemaName="public">
+            <column name="user_id" type="INT"/>
+        </addColumn>
+
+        <!-- 2. Migrate existing creator IDs -->
+        <sql>
+            UPDATE public.feedback
+            SET user_id = created_by;
+        </sql>
+
+        <!-- 3. Add foreign key -->
+        <addForeignKeyConstraint
+                baseTableSchemaName="public"
+                baseTableName="feedback"
+                baseColumnNames="user_id"
+                referencedTableSchemaName="public"
+                referencedTableName="_user"
+                referencedColumnNames="id"
+                constraintName="fk_feedback_user"/>
+
+        <!-- 4. Make user_id mandatory -->
+        <addNotNullConstraint
+                tableName="feedback"
+                schemaName="public"
+                columnName="user_id"
+                columnDataType="INT"/>
+
+        <!-- 5. One feedback per user per book -->
+        <addUniqueConstraint
+                tableName="feedback"
+                schemaName="public"
+                columnNames="book_id,user_id"
+                constraintName="uk_feedback_book_user"/>
+
+        <rollback>
+
+            <dropUniqueConstraint
+                    tableName="feedback"
+                    schemaName="public"
+                    constraintName="uk_feedback_book_user"/>
+
+            <dropForeignKeyConstraint
+                    baseTableSchemaName="public"
+                    baseTableName="feedback"
+                    constraintName="fk_feedback_user"/>
+
+            <dropColumn
+                    tableName="feedback"
+                    schemaName="public"
+                    columnName="user_id"/>
+
+        </rollback>
+
+    </changeSet>
+
+</databaseChangeLog>
