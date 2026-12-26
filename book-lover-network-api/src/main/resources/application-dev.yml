@@ -65,5 +65,27 @@ application:
     uploads:
       photos-output-path: ./uploads
 
+management:
+  endpoints:
+    web:
+      exposure:
+        include:
+          - health
+          - info
+          - metrics
+          - caches
+
+  endpoint:
+    health:
+      show-details: always
+      show-components: always
+
+  metrics:
+    enable:
+      all: true
+
+    tags:
+      application: book-lover-network
+
 server:
   port: 8088
