@@ -1,4 +1,4 @@
-package com.ragheb.book.book.aop.annotations;
+package com.ragheb.book.aop.annotation;
 
 import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;
@@ -7,6 +7,6 @@ import java.lang.annotation.Target;
 
 @Target(ElementType.METHOD)
 @Retention(RetentionPolicy.RUNTIME)
-public @interface TrackActivity {
-    String value();
+public @interface TrackExecutionTime {
 }
+
