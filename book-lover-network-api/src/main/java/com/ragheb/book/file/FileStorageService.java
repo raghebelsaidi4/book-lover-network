@@ -1,5 +1,6 @@
 package com.ragheb.book.file;
 
+import com.ragheb.book.aop.annotation.TrackExecutionTime;
 import com.ragheb.book.book.Book;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
@@ -25,6 +26,7 @@ public class FileStorageService {
     @Value("${application.file.uploads.photos-output-path}")
     private String fileUploadPath;
 
+    @TrackExecutionTime
     public String saveFile(@NonNull MultipartFile sourceFile, @NonNull Book book, @NonNull Integer userId) {
         final String fileUploadSubPath = "users" + separator + userId;
         return uploadFile(sourceFile, fileUploadSubPath);

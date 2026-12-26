@@ -1,5 +1,6 @@
 package com.ragheb.book.email;
 
+import com.ragheb.book.aop.annotation.TrackExecutionTime;
 import jakarta.mail.MessagingException;
 import jakarta.mail.internet.MimeMessage;
 import lombok.RequiredArgsConstructor;
@@ -24,6 +25,7 @@ public class EmailService {
     private final SpringTemplateEngine templateEngine;
 
     @Async
+    @TrackExecutionTime
     public void sendEmail(
             String to,
             String username,

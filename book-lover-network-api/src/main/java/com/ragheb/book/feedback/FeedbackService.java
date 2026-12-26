@@ -1,5 +1,6 @@
 package com.ragheb.book.feedback;
 
+import com.ragheb.book.aop.annotation.TrackExecutionTime;
 import com.ragheb.book.book.Book;
 import com.ragheb.book.book.BookRepository;
 import com.ragheb.book.common.PageResponse;
@@ -24,6 +25,7 @@ public class FeedbackService {
     private final BookRepository bookRepository;
     private final FeedbackMapper feedbackMapper;
 
+    @TrackExecutionTime
     public Integer save(FeedbackRequest request, Authentication connectedUser) {
         Book book = bookRepository.findById(request.bookId())
                 .orElseThrow(() -> new EntityNotFoundException("No book found with ID:: " + request.bookId()));
@@ -42,6 +44,7 @@ public class FeedbackService {
     }
 
     //@Transactional
+    @TrackExecutionTime
     public PageResponse<FeedbackResponse> findAllFeedbacksByBook(Integer bookId, int page, int size, Authentication connectedUser) {
         Pageable pageable = PageRequest.of(page, size);
         User user = ((User) connectedUser.getPrincipal());

@@ -3,6 +3,7 @@ package com.ragheb.book.handler;
 import com.ragheb.book.exception.OperationNotPermittedException;
 import jakarta.mail.MessagingException;
 import jakarta.validation.ConstraintViolationException;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.DisabledException;
@@ -18,6 +19,7 @@ import static com.ragheb.book.handler.BusinessErrorCode.*;
 import static org.springframework.http.HttpStatus.*;
 
 @RestControllerAdvice
+@Slf4j
 public class GlobalExceptionHandler {
 
     @ExceptionHandler(LockedException.class)
@@ -133,7 +135,7 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ExceptionResponse> handleException(Exception exp) {
-        exp.printStackTrace(); // log the exception
+        log.error("Unexpected application error", exp);
         return ResponseEntity
                 .status(INTERNAL_SERVER_ERROR)
                 .body(

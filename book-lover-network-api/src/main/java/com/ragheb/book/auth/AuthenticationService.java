@@ -1,5 +1,6 @@
 package com.ragheb.book.auth;
 
+import com.ragheb.book.aop.annotation.TrackExecutionTime;
 import com.ragheb.book.email.EmailService;
 import com.ragheb.book.email.EmailTemplateName;
 import com.ragheb.book.role.RoleRepository;
@@ -39,6 +40,7 @@ public class AuthenticationService {
     @Value("${application.mailing.frontend.activation-url}")
     private String activationUrl;
 
+    @TrackExecutionTime
     public void register(RegistrationRequest request) throws MessagingException {
         var userRole = roleRepository.findByName("USER")
                 .orElseThrow(() -> new IllegalStateException("ROLE USER was not initiated"));
@@ -55,6 +57,7 @@ public class AuthenticationService {
         sendValidationEmail(user);
     }
 
+    @TrackExecutionTime
     public AuthenticationResponse authenticate(AuthenticationRequest request) {
         var auth = authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(
@@ -73,6 +76,7 @@ public class AuthenticationService {
     }
 
     @Transactional
+    @TrackExecutionTime
     public void activateAccount(String token) throws MessagingException {
         Token savedToken = tokenRepository.findByToken(token)
                 // todo exception has to be defined

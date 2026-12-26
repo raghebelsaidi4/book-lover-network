@@ -1,5 +1,6 @@
 package com.ragheb.book.security;
 
+import com.ragheb.book.aop.annotation.TrackExecutionTime;
 import com.ragheb.book.user.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -15,6 +16,7 @@ public class UserDetailsServiceImpl implements UserDetailsService {
     private final UserRepository userRepository;
 
     @Override
+    @TrackExecutionTime
     @Transactional
     public UserDetails loadUserByUsername(String userEmail) throws UsernameNotFoundException {
         return userRepository.findByEmail(userEmail)
